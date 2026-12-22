@@ -13,9 +13,8 @@ doas apk add --no-cache alpine-sdk alpine-conf git grub-efi mtools \
   squashfs-tools xorriso
 ~~~
 
-The packages include the tools used by the ISO profiles: `abuild`,
-`fakeroot`, `update-kernel`, `mksquashfs`, `xorrisofs`, and the
-APK signing utilities.
+Install Crystal 1.22.3 or newer, Ruby, Bundler, and Shards to build
+the CLI from source.
 
 ## Build the program
 
@@ -23,16 +22,17 @@ APK signing utilities.
 bundle install
 shards install
 bundle exec rake
-bundle exec rspec
 ~~~
+
+The executable is created at `bin/alpine.iso`.
 
 ## Build a custom ISO
 
 ~~~sh
-alpine.iso init qga.yml
-alpine.iso doctor
-alpine.iso validate qga.yml
-alpine.iso build qga.yml
+./bin/alpine.iso init qga.yml
+./bin/alpine.iso doctor
+./bin/alpine.iso validate qga.yml
+./bin/alpine.iso build qga.yml
 ~~~
 
 A complete Alpine 3.25 Virt/QEMU Guest Agent configuration is available
