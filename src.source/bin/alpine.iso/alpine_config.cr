@@ -11,4 +11,13 @@ class AlpineConfig
   property services : Hash(String, Array(String)) =
     {} of String => Array(String)
   property modules : Array(String) = [] of String
+
+  def initialize
+    @arch = "x86_64"
+    @branch = "v3.25"
+    @mirror = "https://dl-cdn.alpinelinux.org/alpine"
+    @packages = [] of String
+    @services = {} of String => Array(String)
+    @modules = [] of String
+  end
 end
