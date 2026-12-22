@@ -12,7 +12,8 @@ module OverlayHeader
     io << "mkdir -p \"$tmp/etc/network\" \"$tmp/etc/apk\"\n"
     io << "makefile root:root 0644 \"$tmp/etc/hostname\" <<EOF\n"
     io << "$HOSTNAME\nEOF\n"
-    io << "makefile root:root 0644 \"$tmp/etc/network/interfaces\" <<EOF\n"
+    io << "makefile root:root 0644 "
+    io << "\"$tmp/etc/network/interfaces\" <<EOF\n"
     io << "auto lo\niface lo inet loopback\n"
     io << "auto eth0\niface eth0 inet dhcp\nEOF\n"
   end
