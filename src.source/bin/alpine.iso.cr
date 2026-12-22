@@ -1,0 +1,1 @@
+puts "alpine.iso is made with Crystal."

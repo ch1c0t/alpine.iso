@@ -1,0 +1,9 @@
+---
+name: alpine.iso
+version: 0.0.0
+authors:
+- Anatoly Chernov <chertoly@gmail.com>
+targets:
+  alpine.iso:
+    main: src/bin/alpine.iso.cr
+crystal: ">= 1.22.3"
