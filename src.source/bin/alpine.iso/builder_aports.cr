@@ -9,6 +9,7 @@ class Builder
     args = ["clone", "--depth", "1", "--branch", iso.aports_branch]
     args += [iso.aports_repository, aports_dir]
     CommandRunner.run!("git", args, log, env)
+    install_scripts
   end
 
   private def source_date(env, log) : String
