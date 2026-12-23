@@ -18,7 +18,7 @@ the CLI from source.
 
 ## Build the program
 
-~~~sh
+~~~
 bundle install
 shards install
 bundle exec rake
@@ -28,7 +28,7 @@ The executable is created at `bin/alpine.iso`.
 
 ## Build a custom ISO
 
-~~~sh
+~~~
 ./bin/alpine.iso init qga.yml
 ./bin/alpine.iso doctor
 ./bin/alpine.iso validate qga.yml
@@ -41,12 +41,12 @@ at [examples/alpine-virt-qga.yml](examples/alpine-virt-qga.yml).
 ## Commands
 
 - `init [CONFIG.yml]` creates a starter configuration.
-- `validate CONFIG.yml` validates YAML without requiring Alpine.
+- `validate CONFIG.yml` validates YAML without building.
 - `doctor` checks that the command runs on Alpine and that its
   required build tools are installed.
 - `prepare CONFIG.yml DIRECTORY` writes the generated profile and
   overlay scripts without starting a build.
-- `build CONFIG.yml` builds the configured ISO.
+- `build CONFIG.yml` builds an ISO using the host's Alpine mkimage tools.
 - Passing a config path directly is equivalent to `build`.
 
 ## Build behavior
@@ -67,7 +67,10 @@ download Alpine packages.
 
 The `profile` setting selects an upstream base profile
 (`virt`, `standard`, or `extended`). When `alpine.packages` is
-omitted, the default package list includes `font-terminus` and `kbd`
-for console-font support. An explicit package
-list replaces those defaults. Additional OpenRC services and kernel
-modules are configured in the YAML file.
+omitted, the default package list includes `font-terminus` and `kbd`.
+The default configuration also sets the console to 24px Terminus with
+OpenRC's `consolefont` service in the `boot` runlevel. The overlay writes
+`/etc/conf.d/consolefont` with `consolefont="ter-124n.psf.gz"`.
+An explicit service list can disable or move the service; enabling it
+requires both console font packages. Other packages, services, and
+kernel modules are configured in YAML.

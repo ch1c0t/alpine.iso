@@ -9,6 +9,7 @@ OverlayHeader
 OverlayModules
 OverlayServices
 OverlayWorld
+OverlayConsoleFont
 Profile
 Overlay
 Workspace
