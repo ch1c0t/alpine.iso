@@ -24,3 +24,5 @@ iso:
 
 state_dir: ~/.local/state/alpine.iso/runs
 YAML
+
+extend Run

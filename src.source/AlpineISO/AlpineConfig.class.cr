@@ -1,5 +1,3 @@
-require "yaml"
-
 class AlpineConfig
   include YAML::Serializable
 
