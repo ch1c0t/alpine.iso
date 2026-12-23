@@ -464,6 +464,12 @@ module AlpineISO
     end
   end
 
+  module APKCompatibility
+    def self.patch_mkimage(script : String) : String
+      script.gsub("add --initdb --no-chown", "add --initdb")
+    end
+  end
+
   class Builder
     module Aports
       private def aports_dir : String
@@ -537,6 +543,9 @@ module AlpineISO
           File.copy(source, target)
           File.chmod(target, 0o755)
         end
+        path = File.join(scripts, "mkimage.sh")
+        patched = AlpineISO::APKCompatibility.patch_mkimage(File.read(path))
+        File.write(path, patched)
       end
     end
   
