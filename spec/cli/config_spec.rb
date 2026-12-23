@@ -10,6 +10,7 @@ describe 'configuration commands' do
       expect(File.read(path)).to include 'qemu-guest-agent'
       expect(File.read(path)).to include 'font-terminus'
       expect(File.read(path)).to include 'kbd'
+      expect(File.read(path)).to include 'consolefont'
     end
   end
 
