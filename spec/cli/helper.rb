@@ -1,15 +1,13 @@
 require 'open3'
 
-def cli string = ''
-  binary = "./bin/alpine.iso"
-  command = "#{binary} #{string}"
+def run_cli(*arguments)
+  Open3.capture3('./bin/alpine.iso', *arguments)
+end
 
-  stdout, stderr, status = Open3.capture3 command
-  exit_code = status.exitstatus
-
-  unless exit_code == 0
-    fail "'#{command}' exited with the exit code #{exit_code}"
+def cli(*arguments)
+  stdout, stderr, status = run_cli(*arguments)
+  unless status.success?
+    fail "alpine.iso failed: #{stderr}#{stdout}"
   end
-
-  [stdout, stderr]
+  [stdout.lines, stderr.lines]
 end
