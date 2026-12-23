@@ -18,7 +18,7 @@ the CLI from source.
 
 ## Build the program
 
-~~~
+~~~sh
 bundle install
 shards install
 bundle exec rake
@@ -28,7 +28,7 @@ The executable is created at `bin/alpine.iso`.
 
 ## Build a custom ISO
 
-~~~
+~~~sh
 ./bin/alpine.iso init qga.yml
 ./bin/alpine.iso doctor
 ./bin/alpine.iso validate qga.yml
