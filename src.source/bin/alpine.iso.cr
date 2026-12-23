@@ -1,3 +1,4 @@
+require "../alpine_iso"
 require "./alpine.iso/*"
 
 begin
