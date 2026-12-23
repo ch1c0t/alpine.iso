@@ -8,6 +8,8 @@ describe 'configuration commands' do
       stdout, = cli 'init', path
       expect(stdout.join).to include "Created #{path}"
       expect(File.read(path)).to include 'qemu-guest-agent'
+      expect(File.read(path)).to include 'font-terminus'
+      expect(File.read(path)).to include 'kbd'
     end
   end
 
