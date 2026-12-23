@@ -1,5 +1,5 @@
 private def build : Nil
-  output = Paths.expand(@config.iso.output_dir)
+  output = AlpineISO::Paths.expand(@config.iso.output_dir)
   Dir.mkdir_p(output)
   output_link = File.join(@run_dir, "output")
   File.symlink(output, output_link)

@@ -1,12 +1,13 @@
-class Config
-  include YAML::Serializable
+include YAML::Serializable
+include Validate
+include Packages
 
-  property alpine : AlpineConfig = AlpineConfig.new
-  property iso : ISOConfig = ISOConfig.new
-  property state_dir : String =
-    "~/.local/state/alpine.iso/runs"
+property alpine : AlpineISO::AlpineConfig =
+  AlpineISO::AlpineConfig.new
+property iso : AlpineISO::ISOConfig = AlpineISO::ISOConfig.new
+property state_dir : String =
+  "~/.local/state/alpine.iso/runs"
 
-  def self.read(path : String) : Config
-    from_yaml(File.read(path))
-  end
+def self.read(path : String) : AlpineISO::Config
+  from_yaml(File.read(path))
 end

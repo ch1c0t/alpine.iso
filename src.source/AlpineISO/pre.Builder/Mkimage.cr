@@ -11,5 +11,7 @@ private def run_mkimage(env, output, log)
   epoch = source_date(env, log)
   build_env = env.merge({"SOURCE_DATE_EPOCH" => epoch})
   log.puts("$ sh #{args.join(" ")}")
-  CommandRunner.run!("sh", args, log, build_env, aports_dir)
+  AlpineISO::CommandRunner.run!(
+    "sh", args, log, build_env, aports_dir
+  )
 end

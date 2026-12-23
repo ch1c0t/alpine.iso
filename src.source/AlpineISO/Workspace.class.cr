@@ -1,18 +1,18 @@
 getter path : String
 
 def initialize(
-  @config : Config,
+  @config : AlpineISO::Config,
   @config_path : String,
   directory : String
 )
-  @path = Paths.expand(directory)
+  @path = AlpineISO::Paths.expand(directory)
 end
 
 def write : Nil
   Dir.mkdir_p(path)
   File.copy(@config_path, File.join(path, "config.yml"))
-  profile = Profile.new(@config).script
-  overlay = Overlay.new(@config).script
+  profile = AlpineISO::Profile.new(@config).script
+  overlay = AlpineISO::Overlay.new(@config).script
   write_script("mkimg.alpineiso.sh", profile)
   write_script("genapkovl-alpineiso.sh", overlay)
 end

@@ -1,10 +1,10 @@
-include OverlayHeader
-include OverlayWorld
-include OverlayServices
-include OverlayModules
-include OverlayGuestAgent
+include AlpineISO::OverlayHeader
+include AlpineISO::OverlayWorld
+include AlpineISO::OverlayServices
+include AlpineISO::OverlayModules
+include AlpineISO::OverlayGuestAgent
 
-def initialize(@config : Config)
+def initialize(@config : AlpineISO::Config)
 end
 
 def script : String

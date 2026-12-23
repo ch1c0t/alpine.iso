@@ -8,7 +8,7 @@ private def write_report(status : String, message : String)
 end
 
 private def update_latest
-  latest = File.join(Paths.expand(@config.state_dir), "latest")
+  latest = File.join(AlpineISO::Paths.expand(@config.state_dir), "latest")
   File.delete(latest) if File.exists?(latest)
   File.symlink(@run_dir, latest)
 end

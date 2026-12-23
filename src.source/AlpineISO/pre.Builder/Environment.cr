@@ -12,5 +12,5 @@ end
 
 private def prepare_key(env, log)
   log.puts("$ abuild-keygen -a -n")
-  CommandRunner.run!("abuild-keygen", ["-a", "-n"], log, env)
+  AlpineISO::CommandRunner.run!("abuild-keygen", ["-a", "-n"], log, env)
 end

@@ -1,4 +1,4 @@
-def initialize(@config : Config)
+def initialize(@config : AlpineISO::Config)
 end
 
 def script : String
