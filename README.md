@@ -66,7 +66,8 @@ The ISO and optional SHA256/SHA512 checksum files are written to
 download Alpine packages.
 
 The `profile` setting selects an upstream base profile
-(`virt`, `standard`, or `extended`). When `alpine.packages` is omitted, the default package list includes
-`font-terminus` and `kbd` for console-font support. An explicit package
+(`virt`, `standard`, or `extended`). When `alpine.packages` is
+omitted, the default package list includes `font-terminus` and `kbd`
+for console-font support. An explicit package
 list replaces those defaults. Additional OpenRC services and kernel
 modules are configured in the YAML file.
