@@ -7,4 +7,7 @@ private def install_scripts : Nil
     File.copy(source, target)
     File.chmod(target, 0o755)
   end
+  path = File.join(scripts, "mkimage.sh")
+  patched = AlpineISO::APKCompatibility.patch_mkimage(File.read(path))
+  File.write(path, patched)
 end
