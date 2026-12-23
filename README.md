@@ -41,12 +41,12 @@ at [examples/alpine-virt-qga.yml](examples/alpine-virt-qga.yml).
 ## Commands
 
 - `init [CONFIG.yml]` creates a starter configuration.
-- `validate CONFIG.yml` validates YAML without building.
+- `validate CONFIG.yml` validates YAML without requiring Alpine.
 - `doctor` checks that the command runs on Alpine and that its
   required build tools are installed.
 - `prepare CONFIG.yml DIRECTORY` writes the generated profile and
   overlay scripts without starting a build.
-- `build CONFIG.yml` builds an ISO using the host's Alpine mkimage tools.
+- `build CONFIG.yml` builds the configured ISO.
 - Passing a config path directly is equivalent to `build`.
 
 ## Build behavior
@@ -68,8 +68,9 @@ download Alpine packages.
 The `profile` setting selects an upstream base profile
 (`virt`, `standard`, or `extended`). When `alpine.packages` is
 omitted, the default package list includes `font-terminus` and `kbd`.
-The default configuration also sets the console to 24px Terminus with
-OpenRC's `consolefont` service in the `boot` runlevel. The overlay writes
+An explicit package list replaces those defaults. The default
+configuration also sets the console to 24px Terminus with OpenRC's
+`consolefont` service in the `boot` runlevel. The overlay writes
 `/etc/conf.d/consolefont` with `consolefont="ter-124n.psf.gz"`.
 An explicit service list can disable or move the service; enabling it
 requires both console font packages. Other packages, services, and
