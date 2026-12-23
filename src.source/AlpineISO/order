@@ -8,6 +8,7 @@ OverlayGuestAgent
 OverlayHeader
 OverlayModules
 OverlayServices
+OverlayConsoleFont
 OverlayWorld
 Profile
 Overlay

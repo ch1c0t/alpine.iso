@@ -77,6 +77,8 @@ module AlpineISO
       - font-terminus
       - kbd
     services:
+      boot:
+        - consolefont
       default:
         - qemu-guest-agent
     modules:
@@ -150,7 +152,7 @@ module AlpineISO
     property packages : Array(String) =
       ["font-terminus", "kbd"]
     property services : Hash(String, Array(String)) =
-      {} of String => Array(String)
+      {"boot" => ["consolefont"]}
     property modules : Array(String) = [] of String
     
     def initialize
@@ -158,7 +160,7 @@ module AlpineISO
       @branch = "v3.25"
       @mirror = "https://dl-cdn.alpinelinux.org/alpine"
       @packages = ["font-terminus", "kbd"]
-      @services = {} of String => Array(String)
+      @services = {"boot" => ["consolefont"]}
       @modules = [] of String
     end
   end
@@ -226,6 +228,12 @@ module AlpineISO
           end
       end
       
+      def consolefont? : Bool
+        alpine.services.values.any? do |names|
+          names.includes?("consolefont")
+        end
+      end
+      
       def modules : Array(String)
         values = alpine.modules.dup
         values << "virtio_console" if guest_agent?
@@ -237,6 +245,15 @@ module AlpineISO
       def validate! : Nil
         alpine.validate!
         iso.validate!
+        if consolefont?
+          missing = %w(font-terminus kbd).reject do |name|
+            packages.includes?(name)
+          end
+          unless missing.empty?
+            message = "consolefont requires #{missing.join(", ")}"
+            raise ArgumentError.new(message)
+          end
+        end
         raise ArgumentError.new("state_dir is empty") if
           state_dir.strip.empty?
       end
@@ -385,6 +402,16 @@ module AlpineISO
     end
   end
 
+  module OverlayConsoleFont
+    def consolefont(io : IO) : Nil
+      return unless @config.consolefont?
+      io << "mkdir -p \"$tmp/etc/conf.d\"\n"
+      io << "makefile root:root 0644 \"$tmp/etc/conf.d/consolefont\" "
+      io << "<<'EOF'\n"
+      io << "consolefont=\"ter-124n.psf.gz\"\nEOF\n"
+    end
+  end
+
   module OverlayWorld
     def world(io : IO)
       io << "makefile root:root 0644 \"$tmp/etc/apk/world\" <<'EOF'\n"
@@ -423,6 +450,7 @@ module AlpineISO
     include AlpineISO::OverlayServices
     include AlpineISO::OverlayModules
     include AlpineISO::OverlayGuestAgent
+    include AlpineISO::OverlayConsoleFont
     
     def initialize(@config : AlpineISO::Config)
     end
@@ -430,6 +458,7 @@ module AlpineISO
     def script : String
       String.build do |io|
         header(io)
+        consolefont(io)
         world(io)
         services(io)
         modules(io)

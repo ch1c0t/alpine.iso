@@ -13,6 +13,12 @@ def guest_agent? : Bool
     end
 end
 
+def consolefont? : Bool
+  alpine.services.values.any? do |names|
+    names.includes?("consolefont")
+  end
+end
+
 def modules : Array(String)
   values = alpine.modules.dup
   values << "virtio_console" if guest_agent?

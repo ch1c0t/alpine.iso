@@ -9,7 +9,7 @@ property mirror : String =
 property packages : Array(String) =
   ["font-terminus", "kbd"]
 property services : Hash(String, Array(String)) =
-  {} of String => Array(String)
+  {"boot" => ["consolefont"]}
 property modules : Array(String) = [] of String
 
 def initialize
@@ -17,6 +17,6 @@ def initialize
   @branch = "v3.25"
   @mirror = "https://dl-cdn.alpinelinux.org/alpine"
   @packages = ["font-terminus", "kbd"]
-  @services = {} of String => Array(String)
+  @services = {"boot" => ["consolefont"]}
   @modules = [] of String
 end
