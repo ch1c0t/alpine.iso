@@ -21,7 +21,8 @@ private def save_offline_packages(env, log)
   write_package_index(files, env, log) unless files.empty?
   log.puts("Cached #{files.size} APK packages for offline builds.")
 rescue error
-  log.puts("Warning: could not refresh offline APK cache: #{error.message}")
+  warning = "Warning: could not refresh offline APK cache: "
+  log.puts(warning + error.message)
 end
 
 private def cached_package_files : Array(String)
