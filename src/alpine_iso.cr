@@ -606,7 +606,7 @@ module AlpineISO
         log.puts("Cached #{files.size} APK packages for offline builds.")
       rescue error
         warning = "Warning: could not refresh offline APK cache: "
-        log.puts(warning + error.message)
+        log.puts(warning + (error.message || "unknown error"))
       end
       
       private def cached_package_files : Array(String)
