@@ -17,3 +17,5 @@ Workspace
 APKCompatibility
 Builder
 OfflinePackages
+OfflineBootPackages
+OfflinePackageIndex

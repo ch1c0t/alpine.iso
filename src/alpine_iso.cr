@@ -600,6 +600,7 @@ module AlpineISO
           target = File.join(package_cache_dir, File.basename(path))
           File.copy(path, target)
         end
+        cache_boot_packages(env, log) unless @config.iso.offline
         files = cached_package_files
         write_package_index(files, env, log) unless files.empty?
         log.puts("Cached #{files.size} APK packages for offline builds.")
@@ -610,7 +611,32 @@ module AlpineISO
       private def cached_package_files : Array(String)
         Dir.glob(File.join(package_cache_dir, "*.apk"))
       end
-      
+    end
+    
+    module OfflineBootPackages
+      private def cache_boot_packages(env, log)
+        packages = case @config.alpine.arch
+        when "x86", "x86_64"
+          %w(syslinux grub-efi)
+        when "ppc64le"
+          %w(grub-ieee1275)
+        when "aarch64", "arm", "riscv64", "loongarch64"
+          %w(grub-efi)
+        else
+          [] of String
+        end
+        return if packages.empty?
+        root = File.join(
+          @run_dir, "work", "apkroot-#{@config.alpine.arch}"
+        )
+        args = ["--root", root, "fetch", "--recursive"]
+        args += ["--output", package_cache_dir]
+        args.concat(packages)
+        AlpineISO::CommandRunner.run!("apk", args, log, env)
+      end
+    end
+    
+    module OfflinePackageIndex
       private def write_package_index(files, env, log)
         index = File.join(package_cache_dir, "APKINDEX.tar.gz")
         args = [
@@ -727,6 +753,8 @@ module AlpineISO
     include Build
     include CachePaths
     include OfflinePackages
+    include OfflineBootPackages
+    include OfflinePackageIndex
     include Environment
     include Aports
     include InstallScripts

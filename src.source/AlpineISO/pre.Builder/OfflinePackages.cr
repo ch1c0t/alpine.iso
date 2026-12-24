@@ -16,6 +16,7 @@ private def save_offline_packages(env, log)
     target = File.join(package_cache_dir, File.basename(path))
     File.copy(path, target)
   end
+  cache_boot_packages(env, log) unless @config.iso.offline
   files = cached_package_files
   write_package_index(files, env, log) unless files.empty?
   log.puts("Cached #{files.size} APK packages for offline builds.")
@@ -25,17 +26,4 @@ end
 
 private def cached_package_files : Array(String)
   Dir.glob(File.join(package_cache_dir, "*.apk"))
-end
-
-private def write_package_index(files, env, log)
-  index = File.join(package_cache_dir, "APKINDEX.tar.gz")
-  args = [
-    "index",
-    "--description", "alpine.iso offline package cache",
-    "--rewrite-arch", @config.alpine.arch,
-    "--output", index,
-  ]
-  args.concat(files)
-  AlpineISO::CommandRunner.run!("apk", args, log, env)
-  AlpineISO::CommandRunner.run!("abuild-sign", [index], log, env)
 end

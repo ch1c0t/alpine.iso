@@ -1,6 +1,8 @@
 include Build
 include CachePaths
 include OfflinePackages
+include OfflineBootPackages
+include OfflinePackageIndex
 include Environment
 include Aports
 include InstallScripts
