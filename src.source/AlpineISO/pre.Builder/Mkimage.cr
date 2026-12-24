@@ -3,9 +3,13 @@ private def run_mkimage(env, output, log)
   args = ["scripts/mkimage.sh", "--tag", iso.tag]
   args += ["--outdir", output, "--workdir", File.join(@run_dir, "work")]
   args += ["--arch", @config.alpine.arch]
-  repo = @config.alpine.mirror + "/" + @config.alpine.branch
-  args += ["--repository", "#{repo}/main"]
-  args += ["--repository", "#{repo}/community"]
+  if iso.offline
+    args += ["--repository", "file://#{package_cache_dir}"]
+  else
+    repo = @config.alpine.mirror + "/" + @config.alpine.branch
+    args += ["--repository", "#{repo}/main"]
+    args += ["--repository", "#{repo}/community"]
+  end
   args += ["--profile", "alpineiso"]
   args << "--checksum" if iso.checksum
   epoch = source_date(env, log)

@@ -93,6 +93,7 @@ module AlpineISO
     aports_repository: https://gitlab.alpinelinux.org/alpine/aports.git
     aports_branch: 3.25-stable
     checksum: true
+    offline: false
   
   state_dir: ~/.local/state/alpine.iso/runs
   YAML
@@ -197,6 +198,7 @@ module AlpineISO
       "https://gitlab.alpinelinux.org/alpine/aports.git"
     property aports_branch : String = "3.25-stable"
     property checksum : Bool = true
+    property offline : Bool = false
     
     def initialize
       @tag = "v3.25.1"
@@ -208,6 +210,7 @@ module AlpineISO
         "https://gitlab.alpinelinux.org/alpine/aports.git"
       @aports_branch = "3.25-stable"
       @checksum = true
+      @offline = false
     end
   end
 
@@ -337,6 +340,36 @@ module AlpineISO
       Dir.mkdir_p(path)
       File.chmod(path, 0o700)
       path
+    end
+  end
+
+  module CachePaths
+    private def cache_root : String
+      File.join(
+        AlpineISO::Paths.expand(@config.state_dir),
+        "cache"
+      )
+    end
+    
+    private def branch_key(value : String) : String
+      value.gsub(/[^A-Za-z0-9._-]/, "-")
+    end
+    
+    private def aports_cache_dir : String
+      File.join(
+        cache_root,
+        "aports",
+        branch_key(@config.iso.aports_branch)
+      )
+    end
+    
+    private def package_cache_dir : String
+      File.join(
+        cache_root,
+        "packages",
+        branch_key(@config.alpine.branch),
+        @config.alpine.arch
+      )
     end
   end
 
@@ -509,12 +542,35 @@ module AlpineISO
       end
       
       private def checkout_aports(env, log)
+        cached = aports_cache_dir
+        if File.exists?(File.join(cached, ".git"))
+          update_aports_cache(cached, env, log) unless @config.iso.offline
+        else
+          raise "Offline aports checkout is missing: #{cached}" if
+            @config.iso.offline
+          clone_aports_cache(cached, env, log)
+        end
+      
+        args = ["clone", "--shared", cached, aports_dir]
+        AlpineISO::CommandRunner.run!("git", args, log, env)
+        install_scripts
+      end
+      
+      private def clone_aports_cache(path, env, log)
+        Dir.mkdir_p(File.dirname(path))
         iso = @config.iso
         log.puts("$ git clone #{iso.aports_repository}")
         args = ["clone", "--depth", "1", "--branch", iso.aports_branch]
-        args += [iso.aports_repository, aports_dir]
+        args += [iso.aports_repository, path]
         AlpineISO::CommandRunner.run!("git", args, log, env)
-        install_scripts
+      end
+      
+      private def update_aports_cache(path, env, log)
+        branch = @config.iso.aports_branch
+        fetch = ["-C", path, "fetch", "--depth", "1", "origin", branch]
+        AlpineISO::CommandRunner.run!("git", fetch, log, env)
+        reset = ["-C", path, "reset", "--hard", "FETCH_HEAD"]
+        AlpineISO::CommandRunner.run!("git", reset, log, env)
       end
       
       private def source_date(env, log) : String
@@ -525,6 +581,50 @@ module AlpineISO
       end
     end
   
+    module OfflinePackages
+      private def prepare_offline_repository(env, log)
+        files = cached_package_files
+        if files.empty?
+          message = "Offline APK cache is missing or empty. "
+          message += "Run one successful online build first."
+          raise message
+        end
+        write_package_index(files, env, log)
+      end
+      
+      private def save_offline_packages(env, log)
+        source = File.join(@run_dir, "work")
+        paths = Dir.glob(File.join(source, "**", "*.apk"))
+        Dir.mkdir_p(package_cache_dir)
+        paths.each do |path|
+          target = File.join(package_cache_dir, File.basename(path))
+          File.copy(path, target)
+        end
+        files = cached_package_files
+        write_package_index(files, env, log) unless files.empty?
+        log.puts("Cached #{files.size} APK packages for offline builds.")
+      rescue error
+        log.puts("Warning: could not refresh offline APK cache: #{error.message}")
+      end
+      
+      private def cached_package_files : Array(String)
+        Dir.glob(File.join(package_cache_dir, "*.apk"))
+      end
+      
+      private def write_package_index(files, env, log)
+        index = File.join(package_cache_dir, "APKINDEX.tar.gz")
+        args = [
+          "index",
+          "--description", "alpine.iso offline package cache",
+          "--rewrite-arch", @config.alpine.arch,
+          "--output", index,
+        ]
+        args.concat(files)
+        AlpineISO::CommandRunner.run!("apk", args, log, env)
+        AlpineISO::CommandRunner.run!("abuild-sign", [index], log, env)
+      end
+    end
+    
     module Build
       private def build : Nil
         output = AlpineISO::Paths.expand(@config.iso.output_dir)
@@ -537,7 +637,9 @@ module AlpineISO
         File.open(log_path, "w") do |log|
           prepare_key(env, log)
           checkout_aports(env, log)
+          prepare_offline_repository(env, log) if @config.iso.offline
           run_mkimage(env, output_link, log)
+          save_offline_packages(env, log)
         end
         raise Exception.new("ISO was not created: #{iso_path}") unless
           File.file?(iso_path) && File.size(iso_path) > 0
@@ -587,9 +689,13 @@ module AlpineISO
         args = ["scripts/mkimage.sh", "--tag", iso.tag]
         args += ["--outdir", output, "--workdir", File.join(@run_dir, "work")]
         args += ["--arch", @config.alpine.arch]
-        repo = @config.alpine.mirror + "/" + @config.alpine.branch
-        args += ["--repository", "#{repo}/main"]
-        args += ["--repository", "#{repo}/community"]
+        if iso.offline
+          args += ["--repository", "file://#{package_cache_dir}"]
+        else
+          repo = @config.alpine.mirror + "/" + @config.alpine.branch
+          args += ["--repository", "#{repo}/main"]
+          args += ["--repository", "#{repo}/community"]
+        end
         args += ["--profile", "alpineiso"]
         args << "--checksum" if iso.checksum
         epoch = source_date(env, log)
@@ -619,6 +725,8 @@ module AlpineISO
     end
   
     include Build
+    include CachePaths
+    include OfflinePackages
     include Environment
     include Aports
     include InstallScripts

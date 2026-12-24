@@ -9,7 +9,9 @@ private def build : Nil
   File.open(log_path, "w") do |log|
     prepare_key(env, log)
     checkout_aports(env, log)
+    prepare_offline_repository(env, log) if @config.iso.offline
     run_mkimage(env, output_link, log)
+    save_offline_packages(env, log)
   end
   raise Exception.new("ISO was not created: #{iso_path}") unless
     File.file?(iso_path) && File.size(iso_path) > 0

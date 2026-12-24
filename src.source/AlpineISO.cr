@@ -25,6 +25,7 @@ iso:
   aports_repository: https://gitlab.alpinelinux.org/alpine/aports.git
   aports_branch: 3.25-stable
   checksum: true
+  offline: false
 
 state_dir: ~/.local/state/alpine.iso/runs
 YAML

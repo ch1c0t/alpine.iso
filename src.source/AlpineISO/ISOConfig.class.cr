@@ -10,6 +10,7 @@ property aports_repository : String =
   "https://gitlab.alpinelinux.org/alpine/aports.git"
 property aports_branch : String = "3.25-stable"
 property checksum : Bool = true
+property offline : Bool = false
 
 def initialize
   @tag = "v3.25.1"
@@ -21,4 +22,5 @@ def initialize
     "https://gitlab.alpinelinux.org/alpine/aports.git"
   @aports_branch = "3.25-stable"
   @checksum = true
+  @offline = false
 end

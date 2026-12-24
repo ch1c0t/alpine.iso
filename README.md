@@ -62,8 +62,21 @@ not installed into `/etc/apk/keys` or written to the user's existing
 `mkimage.sh` so its boot repository can be verified.
 
 The ISO and optional SHA256/SHA512 checksum files are written to
-`iso.output_dir`. Network access is required to clone aports and
-download Alpine packages.
+`iso.output_dir`. The first build needs network access to clone aports
+and download Alpine packages. Successful builds retain the aports
+checkout and downloaded APK files under `state_dir/cache`.
+
+To build offline after a successful online build, set:
+
+```yaml
+iso:
+  offline: true
+```
+
+Offline mode uses only the cached aports checkout and local APK
+repository. It does not fall back to remote mirrors. If either cache
+is missing, the build fails. An online build refreshes the caches for
+later offline builds.
 
 The `profile` setting selects an upstream base profile
 (`virt`, `standard`, or `extended`). When `alpine.packages` is
