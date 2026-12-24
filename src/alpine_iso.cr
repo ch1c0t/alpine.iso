@@ -691,6 +691,10 @@ module AlpineISO
       private def prepare_key(env, log)
         log.puts("$ abuild-keygen -a -n")
         AlpineISO::CommandRunner.run!("abuild-keygen", ["-a", "-n"], log, env)
+        key = Dir.glob(File.join(env["ABUILD_USERDIR"], "*.rsa")).first?
+        raise "abuild-keygen did not create a private key" unless key
+        raise "abuild-keygen did not create a public key" unless File.file?("#{key}.pub")
+        env["PACKAGER_PRIVKEY"] = key
       end
     end
   
