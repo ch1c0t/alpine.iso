@@ -4,6 +4,7 @@ Config
 CommandRunner
 Doctor
 Paths
+CachePaths
 OverlayGuestAgent
 OverlayHeader
 OverlayModules
@@ -15,3 +16,6 @@ Overlay
 Workspace
 APKCompatibility
 Builder
+OfflinePackages
+OfflineBootPackages
+OfflinePackageIndex
