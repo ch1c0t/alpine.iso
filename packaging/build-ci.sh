@@ -8,6 +8,7 @@ mkdir -p /home/builder/.abuild /work/artifacts
 mkdir -p /work/packages /work/packaging/src
 mkdir -p /work/packaging/pkg /work/packaging/tmp
 chown -R builder:abuild /home/builder
+chown builder:abuild /work/packaging
 chown -R builder:abuild /work/packaging/src
 chown -R builder:abuild /work/packaging/pkg
 chown -R builder:abuild /work/packaging/tmp
@@ -44,5 +45,6 @@ su builder -s /bin/sh -c /tmp/build-apk.sh
 apk_file=$(find /work/packages -type f -name 'alpine-iso-*.apk' | head -n 1)
 test -n "$apk_file"
 cp "$apk_file" /work/artifacts/alpine-iso-x86_64.apk
+cp "$pubkey" "/work/artifacts/alpine-iso.rsa.pub"
 apk add --no-cache --allow-untrusted "$apk_file"
 /usr/bin/alpine.iso validate /work/examples/alpine-virt-qga.yml
