@@ -46,5 +46,5 @@ apk_file=$(find /work/packages -type f -name 'alpine-iso-*.apk' | head -n 1)
 test -n "$apk_file"
 cp "$apk_file" /work/artifacts/alpine-iso-x86_64.apk
 cp "$pubkey" "/work/artifacts/alpine-iso.rsa.pub"
-apk add --no-cache --allow-untrusted "$apk_file"
+apk add --no-cache "$apk_file"
 /usr/bin/alpine.iso validate /work/examples/alpine-virt-qga.yml
