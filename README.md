@@ -33,6 +33,8 @@ image-building tools required at runtime.
 
 The APK workflow tests installation in Alpine 3.25. Tagged releases
 publish the APK and its signing public key as release assets.
+See [docs/APK_RELEASE.md](docs/APK_RELEASE.md) for the tag and
+release procedure.
 
 ## Build the program
 
