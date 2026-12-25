@@ -1,6 +1,6 @@
 # Maintainer: Anatoly Chernov <chertoly@gmail.com>
 pkgname=alpine-iso
-pkgver=0.0.0
+pkgver=0.1.0
 pkgrel=0
 pkgdesc="Native Alpine Linux ISO image builder"
 url="https://github.com/ch1c0t/alpine.iso"
