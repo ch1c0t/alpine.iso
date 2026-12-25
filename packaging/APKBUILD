@@ -1,0 +1,43 @@
+# Maintainer: Anatoly Chernov <chertoly@gmail.com>
+pkgname=alpine-iso
+pkgver=0.0.0
+pkgrel=0
+pkgdesc="Native Alpine Linux ISO image builder"
+url="https://github.com/ch1c0t/alpine.iso"
+arch="x86_64"
+license="unknown"
+options="net"
+depends="abuild alpine-conf coreutils fakeroot git grub-efi mtools"
+depends="$depends openssl squashfs-tools xorriso"
+makedepends="binutils crystal git pcre2-static yaml-static"
+builddir="$srcdir/$pkgname"
+
+_commit="ab6ffd3bd29df69cab84c7bffde354f9340ef153"
+
+prepare() {
+  mkdir -p "$builddir"
+  default_prepare
+  git init "$builddir"
+  git -C "$builddir" remote add origin "$url.git"
+  git -C "$builddir" fetch --depth 1 origin "$_commit"
+  git -C "$builddir" checkout --detach FETCH_HEAD
+}
+
+build() {
+  cd "$builddir"
+  mkdir -p bin
+  crystal build src/bin/alpine.iso.cr --release --static \
+    --no-debug -o bin/alpine.iso
+  ! readelf -l bin/alpine.iso | grep -q INTERP
+  ! readelf -d bin/alpine.iso 2>/dev/null | grep -q NEEDED
+}
+
+check() {
+  "$builddir/bin/alpine.iso" validate \
+    "$builddir/examples/alpine-virt-qga.yml"
+}
+
+package() {
+  install -Dm755 "$builddir/bin/alpine.iso" \
+    "$pkgdir/usr/bin/alpine.iso"
+}
