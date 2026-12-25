@@ -9,7 +9,7 @@ license="unknown"
 options="net"
 depends="abuild alpine-conf coreutils fakeroot git grub-efi mtools"
 depends="$depends openssl squashfs-tools xorriso"
-makedepends="binutils crystal git pcre2-static yaml-static"
+makedepends="binutils crystal gc-static git pcre2-static yaml-static"
 builddir="$srcdir/$pkgname"
 
 _commit="ab6ffd3bd29df69cab84c7bffde354f9340ef153"
