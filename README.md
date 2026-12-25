@@ -16,6 +16,24 @@ doas apk add --no-cache alpine-sdk alpine-conf git grub-efi mtools \
 Install Crystal 1.22.3 or newer, Ruby, Bundler, and Shards to build
 the CLI from source.
 
+## Build and install as an APK
+
+On Alpine 3.25, install the package build dependencies and build:
+
+~~~sh
+apk add --no-cache alpine-sdk crystal binutils gc-static \
+  pcre2-static yaml-static
+cd packaging
+abuild -r
+~~~
+
+The APK installs `/usr/bin/alpine.iso`. Crystal and static
+libraries are build dependencies; the package declares the Alpine
+image-building tools required at runtime.
+
+The APK workflow tests installation in Alpine 3.25. Tagged releases
+publish the APK and its signing public key as release assets.
+
 ## Build the program
 
 ~~~sh
